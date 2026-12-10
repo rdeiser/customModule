@@ -36,7 +36,7 @@ export class MixpanelService {
       referrer: this.document.referrer,
       timestamp: new Date().toISOString(),
       time_on_page_ms: Date.now() - this.pageStartTime,
-      vid: this.getVid()
+      vid: this.getVid(),
     };
 
     mp.track(eventName, enriched);
@@ -45,9 +45,5 @@ export class MixpanelService {
   private getVid(): string {
     const params = new URLSearchParams(this.document.location.search);
     return params.get('vid') ?? 'UNKNOWN';
-  }
-
-  private getUserType(): string {
-    return 'anonymous';
   }
 }
