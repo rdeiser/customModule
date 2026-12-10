@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import mixpanel from 'mixpanel-browser';
 import { DOCUMENT } from '@angular/common';
 import { Inject } from '@angular/core';
-import { environment } from '../../environments/environment';
+import { mixpanelProjectToken } from '../state/mixpanel-token.generated';
 
 @Injectable({ providedIn: 'root' })
 export class MixpanelService {
@@ -10,16 +10,14 @@ export class MixpanelService {
   private pageStartTime = Date.now();
 
   constructor(@Inject(DOCUMENT) private document: Document) {
-    // Auto-initialize Mixpanel so it works without GTM
-    const token = environment.mixpanelToken;
-    if (token) {
-      this.init(token);
-    }
+    // Auto-initialize with the token baked in at build time from build-settings.env.
+    // Callers can still override by passing a different token to init().
+    this.init(mixpanelProjectToken);
   }
 
-  init(projectToken: string) {
-    if (!this.initialized) {
-      mixpanel.init(projectToken, { debug: false, autocapture: false });
+  init(token: string = mixpanelProjectToken) {
+    if (!this.initialized && token) {
+      mixpanel.init(token, { debug: false, autocapture: false });
       mixpanel.register({
         vid: this.getVid()
       });
@@ -38,7 +36,7 @@ export class MixpanelService {
       referrer: this.document.referrer,
       timestamp: new Date().toISOString(),
       time_on_page_ms: Date.now() - this.pageStartTime,
-      vid: this.getVid(),
+      vid: this.getVid()
     };
 
     mp.track(eventName, enriched);
@@ -47,5 +45,9 @@ export class MixpanelService {
   private getVid(): string {
     const params = new URLSearchParams(this.document.location.search);
     return params.get('vid') ?? 'UNKNOWN';
+  }
+
+  private getUserType(): string {
+    return 'anonymous';
   }
 }
